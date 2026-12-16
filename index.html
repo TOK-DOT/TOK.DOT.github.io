@@ -1828,7 +1828,7 @@ button:hover { opacity: 0.9; }
   font-size: 16px;           /* 文字サイズも調整 */
   color: #ffffff;
   font-weight: bold;
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3); /* ぷっくり感維持 */
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
   transition: all 0.2s ease;
   font-family: "Kosugi Maru", sans-serif;
   margin: 0px 5px;
@@ -1840,13 +1840,12 @@ button:hover { opacity: 0.9; }
 
 .ready-btn:hover {
   background: linear-gradient(to bottom, #ffb84d, #FF8C00);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
 }
 
 .ready-btn:active {
   background: linear-gradient(to bottom, #FF8C00, #FF6A00);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) inset;
-  transform: translateY(1px);
+  transform: scale(0.95);
 }
 
 /* Readyボタンが押せない状態（水色・クリック無効化・ぷっくり維持） */
@@ -2120,7 +2119,7 @@ button:hover { opacity: 0.9; }
   margin: 0px 0px 0px 0px;  /* 上1px・右0px・下1px・左0px */
   padding: 0;
   background: black;
-  border: 2px solid #fff;
+  border: 2px solid rgba(255, 255, 255, 0.65);
   border-radius: 10px;
   box-sizing: border-box;
   position: relative;
@@ -2651,6 +2650,7 @@ button:hover { opacity: 0.9; }
   border: 2px solid transparent;      /* ← 枠を透明に */
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1); /* ← 背景の淡い白は残す */
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
   cursor: pointer;
   transition: 0.3s;
 }
@@ -2659,6 +2659,11 @@ button:hover { opacity: 0.9; }
 #courtSideDefault button:hover {
   background: rgba(255, 255, 255, 0.25);
   border-color: transparent;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+#courtSideDefault button:active {
+  transform: scale(0.95);
 }
 
 /* 試合画面_コート用親枠終り */
@@ -3141,7 +3146,7 @@ body::after {
 
 .smash-revival-fab {
     position: fixed;
-    right: 20px;
+    left: 65px;
     bottom: 16px;
 
     width: 36px;
@@ -3159,7 +3164,7 @@ body::after {
     cursor: pointer;
     z-index: 9000;
 
-    box-shadow: 0 3px 8px rgba(103, 58, 183, 0.35);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
 
     display: flex;
     align-items: center;
@@ -3171,8 +3176,7 @@ body::after {
     /* フォーカス枠を消す */
     outline: none;
 
-    /* 左に45px、上に3px移動 */
-    transform: translate(-45px, -3px);
+    transform: translateY(-3px);
 
     box-sizing: border-box;
 
@@ -3183,7 +3187,7 @@ body::after {
 
 /* hover */
 .smash-revival-fab:hover {
-    box-shadow: 0 4px 10px rgba(103, 58, 183, 0.45);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
 }
 
 /* フォーカス時の枠を消す */
@@ -3194,8 +3198,26 @@ body::after {
 
 /* 押した時 */
 .smash-revival-fab:active {
-    transform: translate(-45px, -2px);
-    box-shadow: 0 2px 5px rgba(103, 58, 183, 0.35) inset;
+    transform: translateY(-3px) scale(0.95);
+}
+
+.smash-official-site-fab {
+    left: auto;
+    right: 20px;
+    padding: 0;
+    border: 2px solid #fff;
+    background: transparent;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+    transform: translate(-45px, -3px);
+}
+
+.smash-official-site-fab:hover {
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+.smash-official-site-fab:active {
+    transform: translate(-45px, -3px) scale(0.95);
 }
 
 /* ==========================================
@@ -3477,7 +3499,7 @@ body::after {
 
   border: 2px solid rgba(255, 255, 255, 0.65); /* 縁をインフォと統一 */
 
-  box-shadow: 0 3px 8px rgba(255, 75, 43, 0.35);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
   cursor: pointer;
 
   z-index: 3000;
@@ -3512,13 +3534,12 @@ body::after {
 
 /* hover：影だけ少し強調 */
 .reloadFab:hover {
-  box-shadow: 0 4px 10px rgba(255, 75, 43, 0.45);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
 }
 
 /* active（押し込み：控えめ） */
 .reloadFab:active {
-  transform: translateY(1px);
-  box-shadow: 0 2px 5px rgba(255, 75, 43, 0.35) inset;
+  transform: scale(0.95);
 }
 
 /* -------------------------- リロードボタン -------------------------- */
@@ -3727,6 +3748,17 @@ body::after {
     title="データ引継ぎ"
 >
     ⇧
+</button>
+
+<button
+    type="button"
+    class="smash-revival-fab smash-official-site-fab"
+    id="officialSiteBtn"
+    onclick="showSimpleConfirm('Tok.DoT公式サイトを開きますが、よろしいですか？', function(confirmed) { if (confirmed) window.open('https://tokdot.github.io/', '_blank', 'noopener,noreferrer'); })"
+    aria-label="Tok.DoT公式サイト"
+    title="Tok.DoT公式サイト"
+>
+    <img src="icon-512.png" alt="" style="width:100%; height:100%; object-fit:cover; border-radius:50%; transform:scale(1.15);">
 </button>
 
 
