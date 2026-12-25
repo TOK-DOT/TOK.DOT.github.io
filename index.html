@@ -1894,6 +1894,8 @@ button:hover { opacity: 0.9; }
 
 /* -------------------------- 試合画面_vs（レディ）ボタン -------------------------- */
 .ready-btn {
+  position: relative;
+  overflow: visible;
   width: 44px;
   height: 44px;              /* 幅に合わせる */
   background: linear-gradient(to bottom, #ffca7a, #FFA500);
@@ -1932,6 +1934,38 @@ button:hover { opacity: 0.9; }
   box-shadow: 0 3px 5px rgba(0,0,0,0.3);
   opacity: 1; 
   transition: all 0.2s ease;
+}
+/* レディ成立時に一度だけ、光の反射と波紋を重ねる */
+@media (prefers-reduced-motion: no-preference) {
+  .ready-btn.inactive::before,
+  .ready-btn.inactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .ready-btn.inactive::before {
+    background: linear-gradient(115deg, transparent 39%, #ffffff33 46%, #ffffffbf 50%, #ffffff33 54%, transparent 61%);
+    background-size: 300% 100%;
+    animation: readyShine 360ms ease-in-out;
+  }
+  .ready-btn.inactive::after {
+    border: 1.5px solid white;
+    box-shadow: 0 0 4px #ffffff80;
+    animation: readyRipple 460ms 130ms ease-out;
+  }
+}
+@keyframes readyShine {
+  0% { background-position: 100% 50%; opacity: 0; }
+  30%, 65% { opacity: 1; }
+  100% { background-position: 0% 50%; opacity: 0; }
+}
+@keyframes readyRipple {
+  0% { transform: scale(1); opacity: 0; }
+  15% { opacity: 0.75; }
+  100% { transform: scale(1.55); opacity: 0; }
 }
 /* -------------------------- 試合画面_vs（レディ）ボタン 終わり -------------------------- */
 
