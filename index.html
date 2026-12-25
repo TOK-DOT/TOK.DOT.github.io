@@ -2133,7 +2133,7 @@ button:hover { opacity: 0.9; }
 }
 .split-box {
   position: relative;
-  top: 4.5px; /* 中央4段の位置調整 */
+  top: -0.5px; /* GAME MATCHを含む中央4段の位置 */
   display: flex;
   flex-direction: column;
   justify-content: flex-start; /* ← 上端に寄せる！ */
@@ -2141,6 +2141,7 @@ button:hover { opacity: 0.9; }
 }
 .split-top {
   position: relative;
+  align-self: center;
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -2152,7 +2153,7 @@ button:hover { opacity: 0.9; }
 .split-top::before {
   content: attr(data-match-label);
   position: absolute;
-  top: 2.75px; /* 中央からゲームカウント側へ1px寄せる */
+  top: 6.75px; /* GAME MATCHは得点盤上端から6.25px */
   left: 0;
   width: 100%;
   text-align: center;
@@ -9623,6 +9624,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 3周分の候補のうち中央の周に合わせ、先頭・末尾でも上下に移動できるようにする。
+  function favoriteRow(items, savedIndex, left, right, colorA, colorB) {
+    const count = Math.floor(items.length / 3);
+    const matches = i =>
+      rgbToHex(items[i].querySelector(left).style.backgroundColor) === rgbToHex(colorA) &&
+      rgbToHex(items[i].querySelector(right).style.backgroundColor) === rgbToHex(colorB);
+    if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < count && matches(savedIndex)) {
+      return items[count + savedIndex];
+    }
+    // 位置を持たない従来のお気に入りは色の組み合わせで探す。
+    for (let i = 0; i < count; i++) {
+      if (matches(i)) return items[count + i];
+    }
+    return null;
+  }
+
   function applyFavorite(displayIndex) {
     const f = getFavoriteByDisplayIndex(displayIndex);
     if (!f) return;
@@ -9630,30 +9647,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const teamWrapper = document.getElementById('teamPicker');
     if (teamWrapper) {
       const items = teamWrapper.querySelectorAll('.team-picker-item');
-      const centerIndex = Math.floor(items.length / 3);
-      const item = items[centerIndex];
-      if (item) {
+      const row = favoriteRow(items, f.teamIndex, '.team-scroll-bgA', '.team-scroll-bgB',
+        f.team_scroll_bgA, f.team_scroll_bgB);
+      const item = row || items[Math.floor(items.length / 3)];
+      if (!row && item) {
         const bgA = item.querySelector('.team-scroll-bgA');
         const bgB = item.querySelector('.team-scroll-bgB');
         if (bgA) bgA.style.background = f.team_scroll_bgA;
         if (bgB) bgB.style.background = f.team_scroll_bgB;
       }
-      teamWrapper.scrollTop = FAV_ITEM_H * centerIndex;
+      if (item) teamWrapper.scrollTop = item.offsetTop;
       if (typeof updateTeamPickerCenter === 'function') updateTeamPickerCenter();
     }
 
     const courtWrapper = document.getElementById('picker');
     if (courtWrapper) {
       const items = courtWrapper.querySelectorAll('.picker-item');
-      const centerIndex = Math.floor(items.length / 3);
-      const item = items[centerIndex];
-      if (item) {
+      const row = favoriteRow(items, f.courtIndex, '.bg-court', '.bg-out', f.court, f.out);
+      const item = row || items[Math.floor(items.length / 3)];
+      if (!row && item) {
         const bgCourt = item.querySelector('.bg-court');
         const bgOut = item.querySelector('.bg-out');
         if (bgCourt) bgCourt.style.background = f.court;
         if (bgOut) bgOut.style.background = f.out;
       }
-      courtWrapper.scrollTop = FAV_ITEM_H * centerIndex;
+      if (item) courtWrapper.scrollTop = item.offsetTop;
 
       const courtContainer = document.getElementById('courtContainer');
       if (courtContainer) courtContainer.style.background = f.court;
@@ -9666,19 +9684,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const scoreWrapper = document.getElementById('scorePickerCustom');
     if (scoreWrapper) {
       const items = scoreWrapper.querySelectorAll('.scorePicker-item');
-      const centerIndex = Math.floor(items.length / 3);
-      const item = items[centerIndex];
+      const row = favoriteRow(items, f.scoreIndex, '.scorePicker-bgA', '.scorePicker-bgB',
+        f.scoreA_color, f.scoreB_color);
+      const item = row || items[Math.floor(items.length / 3)];
       if (item) {
         const lblA = item.querySelector('.scorePicker-labelA span');
         const lblB = item.querySelector('.scorePicker-labelB span');
 
-        if (window.markScoreFromFavorite) {
+        if (!row && window.markScoreFromFavorite) {
           window.markScoreFromFavorite();
         }
 
         forceApplyScoreColor(lblA, lblB, f);
       }
-      scoreWrapper.scrollTop = FAV_ITEM_H * centerIndex;
+      if (item) scoreWrapper.scrollTop = item.offsetTop;
     }
   }
 
@@ -9734,7 +9753,17 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    // 同色の候補が複数ある場合も保存時の並びを復元する。
+    function selectedIndex(wrapper) {
+      if (!wrapper?.firstElementChild?.offsetHeight) return;
+      const count = Math.floor(wrapper.childElementCount / 3);
+      return Math.round(wrapper.scrollTop / wrapper.firstElementChild.offsetHeight) % count;
+    }
+
     const colors = {
+      teamIndex: selectedIndex(teamWrapper),
+      scoreIndex: selectedIndex(scoreWrapper),
+      courtIndex: selectedIndex(document.getElementById('picker')),
       team_scroll_bgA: teamA,
       team_scroll_bgB: teamB,
       scoreA_color: colorA,
