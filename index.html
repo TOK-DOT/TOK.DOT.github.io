@@ -2421,7 +2421,7 @@ button:hover { opacity: 0.9; }
 
 /* ★ホバー時：軽く浮く */
 .rogo-text:hover {
-  transform: translateX(1px) translateY(-1px) scale(1.00);
+  transform: scale(1.00);
   box-shadow:
     0 5px 8px rgba(0,0,0,0.38),
     inset 0 2px 3px rgba(255,255,255,0.25),
@@ -2430,7 +2430,7 @@ button:hover { opacity: 0.9; }
 
 /* ★ クリック（押し込み強め） */
 .rogo-text:active {
-  transform: translateX(2px) translateY(1px) scale(0.90); /* ← しっかり凹む */
+  transform: scale(0.90); /* ← しっかり凹む */
   box-shadow:
     0 2px 3px rgba(0,0,0,0.28),            /* 外側影を弱めてボタンが沈む */
     inset 0 4px 6px rgba(255,255,255,0.18), /* 内側上の光を少し強く */
